@@ -1,6 +1,6 @@
 # Le mie spese
 
-Web app personale per il tracciamento delle spese. Frontend su Cloudflare Pages, dati su Supabase.
+Web app personale per il tracciamento delle spese. Frontend su GitHub Pages, dati su Supabase.
 I dati sono leggibili solo dall'utente che ha fatto il login (regole "row level security" in `supabase.sql`).
 
 ## 1. Supabase (già fatto)
@@ -14,14 +14,10 @@ I dati sono leggibili solo dall'utente che ha fatto il login (regole "row level 
 3. Trascina **il contenuto** della cartella `le-mie-spese` (i file e le cartelle `src`, `public`, `package.json`, …), non la cartella stessa.
 4. **Commit changes**.
 
-## 3. Cloudflare Pages
-1. dash.cloudflare.com → **Workers & Pages** → **Create** → scheda **Pages** → **Connect to Git** (o "Import an existing Git repository").
-2. Autorizza GitHub e scegli il repository `le-mie-spese`.
-3. Impostazioni di build:
-   - Framework preset: **React (Vite)** (oppure None)
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-4. **Save and Deploy**. Dopo 1-2 minuti il sito è su `https://le-mie-spese.pages.dev` (o simile).
+## 3. GitHub Pages
+1. Repository → **Settings** → **Pages** → **Source**: **GitHub Actions**.
+2. Ogni caricamento su GitHub ripubblica il sito da solo (scheda **Actions**, circa 2 minuti).
+3. Indirizzo: `https://gattofrank.github.io/Tracking-spese/`
 
 ## 4. Primo accesso
 1. Apri il sito e accedi con l'email e la password create su Supabase.
@@ -34,7 +30,7 @@ Apri il sito in **Safari** → **Condividi** → **Aggiungi alla schermata Home*
 Edge: menu **⋯** → **App** → **Installa questo sito come app**.
 
 ## Aggiornamenti
-Quando ricevi una nuova versione, carica su GitHub i file modificati: Cloudflare ripubblica il sito da solo.
+Quando ricevi una nuova versione, carica su GitHub i file modificati: GitHub ripubblica il sito da solo.
 
 ## Da sapere
 - Con il piano gratuito Supabase mette in pausa il progetto dopo 7 giorni senza utilizzo. Si riattiva dalla dashboard, i dati restano.
