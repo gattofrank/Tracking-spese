@@ -43,6 +43,14 @@ export function MonthView({
     const balanceEnd = balance - (forecast - cur.exp) + incomeLeft;
     const avgExp = trailingAvg(agg, month, n, (a) => a.exp);
     const [showAll, setShowAll] = useState(false);
+    const [subOpen, setSubOpen] = useState<Set<string>>(new Set());
+    const toggleSub = (k: string) =>
+        setSubOpen((prev) => {
+            const n = new Set(prev);
+            if (n.has(k)) n.delete(k);
+            else n.add(k);
+            return n;
+        });
     const inProgress = p > 0 && p < 1;
     const avgNow = useMemo(() => (inProgress ? avgToDate(txs, month, n, p) : avgExp), [inProgress, txs, month, n, p, avgExp]);
     const diffNow = cur.exp - avgNow;
@@ -176,7 +184,7 @@ export function MonthView({
                 {buckets
                     .map((b) => ({ b, spent: cur.byBucket[b] ?? 0, over: (cur.byBucket[b] ?? 0) - (config.budgets[b] ?? 0) }))
                     .filter((r) => showAll || r.spent >= 1)
-                    .sort((a, c) => c.over - a.over)
+                    .sort((a, c) => c.spent - a.spent)
                     .map(({ b }) => {
                     const spent = cur.byBucket[b] ?? 0;
                     const bud = config.budgets[b] ?? 0;
@@ -198,16 +206,45 @@ export function MonthView({
                             </div>
                             {isOpen && (
                                 <div style={{ padding: '0 0 10px 20px' }}>
-                                    {(config.cats[b] ?? []).map((s) => {
+                                    {[...(config.cats[b] ?? [])].sort((x, y) => (cur.bySub[b + '|' + y] ?? 0) - (cur.bySub[b + '|' + x] ?? 0)).map((s) => {
                                         const v = cur.bySub[b + '|' + s] ?? 0;
                                         const a = trailingAvg(agg, month, n, (x) => x.bySub[b + '|' + s] ?? 0);
                                         if (!v && a < 0.5) return null;
                                         return (
-                                            <div key={s} style={{ display: 'flex', fontSize: 14, padding: '4px 0' }}>
-                                                <span style={{ flex: 1, color: C.muted }}>{s}</span>
-                                                <span style={{ ...num, width: 86, textAlign: 'right' }}>{fmt0(v)}</span>
-                                                <span style={{ width: 76 }} />
-                                                <span style={{ ...num, width: 76, textAlign: 'right', color: C.muted }}>{fmt0(a)}</span>
+                                            <div key={s}>
+                                                {(() => {
+                                                    const k = b + '|' + s;
+                                                    const exp = subOpen.has(k);
+                                                    const items = v
+                                                        ? txs.filter((t) => t.bucket === b && t.sub === s && monthKey(t.date) === month).sort((x, y) => y.date.localeCompare(x.date) || y.id - x.id)
+                                                        : [];
+                                                    return (
+                                                        <>
+                                                            <button
+                                                                onClick={() => v && toggleSub(k)}
+                                                                aria-expanded={v ? exp : undefined}
+                                                                disabled={!v}
+                                                                style={{ display: 'flex', alignItems: 'center', width: '100%', fontSize: 14, padding: '6px 0', border: 'none', background: 'none', cursor: v ? 'pointer' : 'default', color: C.ink, fontFamily: 'inherit', textAlign: 'left' }}
+                                                            >
+                                                                <span style={{ width: 18, display: 'inline-flex' }}>{v ? <Icon name={exp ? 'up' : 'down'} size={14} color={C.muted} /> : null}</span>
+                                                                <span style={{ flex: 1, color: v ? C.ink : C.muted, fontWeight: exp ? 700 : 400 }}>
+                                                                    {s}
+                                                                    {v ? <span style={{ color: C.muted, fontSize: 12, fontWeight: 400 }}> · {items.length}</span> : null}
+                                                                </span>
+                                                                <span style={{ ...num, width: 86, textAlign: 'right', fontWeight: v ? 600 : 400, color: v ? C.ink : C.muted }}>{fmt0(v)}</span>
+                                                                <span style={{ width: 76 }} />
+                                                                <span style={{ ...num, width: 76, textAlign: 'right', color: C.muted }}>{fmt0(a)}</span>
+                                                            </button>
+                                                            {exp && (
+                                                                <div style={{ padding: '0 0 6px 18px', borderLeft: `2px solid ${C.accentSoft}`, marginLeft: 6 }}>
+                                                                    {items.map((t) => (
+                                                                        <TxRow key={t.id} t={t} onEdit={onEdit} onToggle={store.toggleVerified} showDate />
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </>
+                                                    );
+                                                })()}
                                             </div>
                                         );
                                     })}
